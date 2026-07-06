@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sude - İyi ki Doğdun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Lora:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0e0618;--bg2:#1a0a2e;--card:#221040;
+  --p1:#7c3aed;--p2:#a78bfa;--p3:#c4b5fd;
+  --lilac:#e0d4ff;--pink:#f0a8ff;--cream:#f5eefd;
+  --text:#ede0ff;--sub:#a89bc2;
+  --fh:'Playfair Display',Georgia,serif;
+  --fb:'Lora',Georgia,serif;
+  --ft:'Special Elite',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--fb)}
+#petal-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;transition:opacity .8s ease,visibility .8s ease}
+.screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+/* INTRO */
+#si{background:radial-gradient(ellipse at 50% 60%,#2d1060 0%,var(--bg) 72%)}
+.ititle{font-family:var(--fh);font-size:clamp(13px,3.5vw,17px);color:var(--p3);letter-spacing:.32em;text-transform:uppercase;margin-bottom:36px;opacity:.8}
+.cbox{width:clamp(240px,70vw,320px);perspective:900px;cursor:pointer}
+.cinner{position:relative;width:100%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.4,0,.2,1)}
+.cbox.open .cinner{transform:rotateY(180deg)}
+.cface,.cback{width:100%;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cface{background:linear-gradient(145deg,#2d1060,#1a0940);border:2px solid rgba(167,139,250,.32);box-shadow:0 0 45px rgba(124,58,237,.28),inset 0 0 22px rgba(0,0,0,.32);padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cback{position:absolute;top:0;left:0;background:linear-gradient(145deg,#1a0940,#0e0618);border:2px solid rgba(167,139,250,.18);padding:20px;transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;min-height:200px}
+.tlabel{background:linear-gradient(135deg,#f0e6ff,#ddd0f8);border-radius:8px;padding:10px 16px;text-align:center;width:100%;border:1px solid rgba(124,58,237,.28)}
+.tlabel .brand{font-family:var(--ft);font-size:10px;color:var(--p1);letter-spacing:.22em;text-transform:uppercase}
+.tlabel .ttitle{font-family:var(--ft);font-size:clamp(11px,2.8vw,13px);color:#2d1060;line-height:1.35;margin-top:4px}
+.tlabel .side{font-family:var(--ft);font-size:11px;color:var(--p1);margin-top:6px}
+.pbtn{font-family:var(--fh);font-size:16px;font-weight:700;color:var(--bg);background:linear-gradient(135deg,var(--p2),var(--pink));border:none;border-radius:50px;padding:14px 38px;cursor:pointer;box-shadow:0 8px 26px rgba(124,58,237,.42);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;gap:10px;margin-top:26px}
+.pbtn:hover{transform:scale(1.04);box-shadow:0 12px 32px rgba(124,58,237,.56)}
+.pbtn:active{transform:scale(.97)}
+/* STRIP */
+#ss{background:var(--bg);flex-direction:column;overflow:hidden}
+.mcbar{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:20}
+.mcsvg{width:58px;opacity:.82}
+.twrap{overflow:hidden;width:170px}
+.ticker{font-family:var(--ft);font-size:11px;color:var(--p3);opacity:.75;white-space:nowrap;display:inline-block;animation:tick 14s linear infinite}
+@keyframes tick{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.swrap{width:100%;height:100%;display:flex;align-items:center;overflow:hidden;position:relative}
+.strack{display:flex;align-items:center;transition:transform .72s cubic-bezier(.4,0,.2,1);will-change:transform;padding:60px clamp(20px,10vw,120px) 100px}
+.sframe{flex-shrink:0;width:clamp(260px,78vw,370px);margin:0 18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.fholes{width:100%;height:18px;background:#111;border-radius:3px;display:flex;align-items:center;justify-content:space-evenly;padding:0 8px}
+.fhole{width:11px;height:9px;background:var(--bg);border-radius:3px}
+.pframe{width:100%;aspect-ratio:3/4;border-radius:8px;overflow:hidden;position:relative;background:var(--card);box-shadow:0 20px 52px rgba(0,0,0,.55),0 0 0 4px rgba(167,139,250,.18)}
+.pframe img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.pcap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(14,6,24,.95) 0%,rgba(14,6,24,.5) 65%,transparent 100%);padding:30px 18px 18px;text-align:center}
+.pcap p{font-family:var(--fb);font-style:italic;font-size:clamp(13px,3.3vw,15px);color:var(--cream);line-height:1.55}
+.tframe{width:100%;aspect-ratio:3/4;border-radius:8px;background:linear-gradient(145deg,#2d1060,#1a0940);border:1px solid rgba(167,139,250,.22);box-shadow:0 20px 52px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 26px;gap:16px}
+.tquote{font-family:var(--fh);font-style:italic;font-size:clamp(15px,3.8vw,20px);color:var(--lilac);line-height:1.55;text-align:center}
+.tsub{font-family:var(--ft);font-size:13px;color:var(--p3);letter-spacing:.08em;opacity:.8}
+.fdeco{font-size:2.2rem;opacity:.52}
+.fflowers{display:flex;gap:6px;font-size:17px;opacity:.62}
+.snav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;z-index:20}
+.sdots{display:flex;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(167,139,250,.28);transition:all .3s ease}
+.dot.active{background:var(--p2);width:22px;border-radius:4px}
+.nbtn{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--bg);background:linear-gradient(135deg,var(--p2),var(--pink));border:none;border-radius:50px;padding:12px 30px;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.35);transition:transform .2s}
+.nbtn:hover{transform:scale(1.04)}
+.nbtn:active{transform:scale(.96)}
+/* GAME */
+#sg{background:radial-gradient(ellipse at 50% 40%,#2d1060 0%,var(--bg) 72%);gap:18px}
+.gtitle{font-family:var(--fh);font-size:clamp(20px,5vw,28px);color:var(--lilac);text-align:center;font-style:italic}
+.ghint{font-family:var(--fb);font-size:14px;color:var(--sub);text-align:center;font-style:italic}
+.rwrap{position:relative;width:clamp(190px,52vw,255px);height:clamp(190px,52vw,255px);cursor:grab;user-select:none}
+.rwrap:active{cursor:grabbing}
+.fi{position:absolute;font-size:clamp(18px,4.5vw,26px);pointer-events:none;animation:fup 1.4s ease-out forwards}
+@keyframes fup{0%{opacity:1;transform:translateY(0) scale(.5)}60%{opacity:1;transform:translateY(-58px) scale(1.1)}100%{opacity:0;transform:translateY(-110px) scale(.8)}}
+.rpwrap{width:clamp(170px,48vw,230px);height:6px;background:rgba(167,139,250,.14);border-radius:3px;overflow:hidden}
+.rpbar{height:100%;width:0%;background:linear-gradient(90deg,var(--p1),var(--pink));border-radius:3px;transition:width .15s ease}
+/* FINAL */
+#sf{background:radial-gradient(ellipse at 50% 40%,#2d1060 0%,var(--bg) 72%);gap:22px;text-align:center}
+.flwrap{animation:popIn .85s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.flabel{background:linear-gradient(145deg,#f5eefd,#e0d4ff);border-radius:12px;padding:24px 30px;display:inline-block;border:2px solid rgba(124,58,237,.28);box-shadow:0 16px 44px rgba(124,58,237,.32);min-width:clamp(220px,68vw,300px);position:relative}
+.flmain{font-family:var(--fh);font-size:clamp(13px,3.8vw,17px);color:#2d1060;line-height:1.32;margin-bottom:4px}
+.flflo{font-size:1.8rem;margin-top:4px}
+.flsub{font-family:var(--ft);font-size:12px;color:#7c3aed;margin-top:8px}
+.fmsg{font-family:var(--fb);font-style:italic;font-size:clamp(14px,3.8vw,17px);color:var(--p3);max-width:330px;line-height:1.65}
+.fbtn{
+  font-family:var(--fb);
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:0.04em;
+  color:var(--lilac);
+  background:rgba(167,139,250,0.12);
+  border:1px solid rgba(167,139,250,0.3);
+  border-radius:50px;
+  padding:10px 24px;
+  cursor:pointer;
+  box-shadow:0 4px 15px rgba(0,0,0,0.2);
+  transition:all 0.3s ease;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+.fbtn:hover{
+  background:rgba(167,139,250,0.22);
+  border-color:rgba(240,168,255,0.5);
+  color:#fff;
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(167,139,250,0.22);
+}
+.fbtn:active{
+  transform:translateY(0);
+}
+.mchip{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:14px;z-index:100;font-family:var(--ft);font-size:11px;color:var(--lilac);background:rgba(45,16,96,.72);border:1px solid rgba(167,139,250,.28);border-radius:50px;padding:8px 14px;cursor:pointer;backdrop-filter:blur(8px);transition:all .2s}
+.mchip:hover{background:rgba(124,58,237,.4)}
+#cc{position:fixed;inset:0;z-index:50;pointer-events:none}
+
+/* Yeni Çiçek ve Pasta Animasyonları */
+@keyframes flicker{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.15) translate(-0.3px,-0.8px);opacity:1}}
+.flame{animation:flicker .6s ease-in-out infinite;transform-origin:center bottom}
+.sway{display:inline-block;animation:sway-anim 2.5s ease-in-out infinite}
+@keyframes sway-anim{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(8deg)}}
+</style>
+</head>
+<body>
+<canvas id="petal-canvas"></canvas>
+<canvas id="cc"></canvas>
+<audio id="audio" src="I Thought I Saw Your Face Today.mp3" preload="auto" loop style="display:none"></audio>
+
+<!-- INTRO -->
+<div id="si" class="screen">
+  <p class="ititle">Sana Özel</p>
+  <div class="cbox" id="cbox">
+    <div class="cinner">
+      <div class="cface">
+        <svg viewBox="0 0 320 176" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+          <rect x="4" y="4" width="312" height="168" rx="16" fill="#1a0940" stroke="rgba(167,139,250,.38)" stroke-width="2"/>
+          <rect x="58" y="26" width="204" height="124" rx="10" fill="#0e0618" stroke="rgba(167,139,250,.18)" stroke-width="1.5"/>
+          <circle cx="120" cy="88" r="40" fill="#221040" stroke="rgba(167,139,250,.22)" stroke-width="1.5"/>
+          <circle cx="120" cy="88" r="24" fill="#2d1060" stroke="rgba(167,139,250,.3)" stroke-width="1"/>
+          <circle cx="120" cy="88" r="8" fill="#0e0618"/>
+          <line x1="120" y1="64" x2="120" y2="48" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="120" y1="112" x2="120" y2="128" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="96" y1="88" x2="80" y2="88" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="144" y1="88" x2="160" y2="88" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="200" cy="88" r="40" fill="#221040" stroke="rgba(167,139,250,.22)" stroke-width="1.5"/>
+          <circle cx="200" cy="88" r="24" fill="#2d1060" stroke="rgba(167,139,250,.3)" stroke-width="1"/>
+          <circle cx="200" cy="88" r="8" fill="#0e0618"/>
+          <line x1="200" y1="64" x2="200" y2="48" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="200" y1="112" x2="200" y2="128" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="176" y1="88" x2="160" y2="88" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="224" y1="88" x2="240" y2="88" stroke="rgba(167,139,250,.4)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M144 88 Q160 100 176 88" fill="none" stroke="rgba(167,139,250,.5)" stroke-width="2.2"/>
+          <circle cx="28" cy="148" r="8" fill="#0e0618" stroke="rgba(167,139,250,.18)" stroke-width="1"/>
+          <circle cx="292" cy="148" r="8" fill="#0e0618" stroke="rgba(167,139,250,.18)" stroke-width="1"/>
+        </svg>
+        <div class="tlabel">
+          <div class="ttitle" style="margin-top: 4px;">Sude için &mdash; İyi ki Varsın</div>
+        </div>
+      </div>
+      <div class="cback">
+        <p style="font-family:var(--fb);font-style:italic;color:var(--p3);text-align:center;font-size:15px;line-height:1.6">Yükleniyor...<br>🌸</p>
+      </div>
+    </div>
+  </div>
+  <button class="pbtn" id="pbtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    PLAY
+  </button>
+</div>
+
+<!-- STRIP -->
+<div id="ss" class="screen hidden">
+  <div class="mcbar">
+    <svg class="mcsvg" viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="76" height="46" rx="8" fill="#221040" stroke="rgba(167,139,250,.4)" stroke-width="1.5"/>
+      <circle id="ml" cx="26" cy="25" r="14" fill="#1a0940" stroke="rgba(167,139,250,.3)" stroke-width="1"/>
+      <circle cx="26" cy="25" r="6" fill="#0e0618"/>
+      <circle id="mr" cx="54" cy="25" r="14" fill="#1a0940" stroke="rgba(167,139,250,.3)" stroke-width="1"/>
+      <circle cx="54" cy="25" r="6" fill="#0e0618"/>
+      <path d="M40 25 Q47 28 54 25" fill="none" stroke="rgba(167,139,250,.4)" stroke-width="1"/>
+    </svg>
+    <div class="twrap"><div class="ticker">I Thought I Saw Your Face Today &mdash; She &amp; Him &nbsp;&nbsp;&nbsp;&nbsp;</div></div>
+  </div>
+  <div class="swrap">
+    <div class="strack" id="strack">
+      <div class="sframe">
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="pframe"><img src="photos/photo1.jpg" alt="Sude - cicekler" loading="lazy"><div class="pcap"><p>iyi ki doğdun be.<br>10 yıl olmuş tanışalı.</p></div></div>
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="fflowers">🌸 🌿 🎵</div>
+      </div>
+      <div class="sframe">
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="pframe"><img src="photos/photo2.jpg" alt="arabada" loading="lazy"><div class="pcap"><p>bazen en yakın arkadaşım oldun.<br>bazen aylarca doğru dürüst konuşmadık.</p></div></div>
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="fflowers">💜 🌼 💜</div>
+      </div>
+      <div class="sframe">
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="pframe"><img src="photos/photo3.jpg" alt="mavi duvar" loading="lazy"><div class="pcap"><p>ama hiçbir zaman tamamen yabancı olmadık.<br>her seferinde, kaldığımız yerden devam ettik.</p></div></div>
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="fflowers">✨ 🌸 ✨</div>
+      </div>
+      <div class="sframe">
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="pframe"><img src="photos/photo4.jpg" alt="gece" loading="lazy"><div class="pcap"><p>sanırım gerçek dostluk biraz böyle bir şey.<br>zaman geçiyor, insanlar değişiyor.<br>ama bazı insanlar hep aynı yerde kalıyor.</p></div></div>
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="fflowers">🌿 💜 🌿</div>
+      </div>
+      <div class="sframe">
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="tframe">
+          <div class="fdeco">🌸</div>
+          <p class="tquote">umarım yeni yaşında;<br>gerçekten mutlu olduğun,<br>seni yormayan insanların olduğu,<br>hayallerine biraz daha yaklaştığın<br>bir yıl yaşarsın.</p>
+          <div class="fdeco">🌸</div>
+          <p class="tsub">— Yusuf 🤍</p>
+        </div>
+        <div class="fholes"><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div><div class="fhole"></div></div>
+        <div class="fflowers">🌷 🎵 🌷</div>
+      </div>
+    </div>
+  </div>
+  <div class="snav">
+    <div class="sdots" id="sdots"></div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <button class="nbtn" id="prev-btn" style="background: rgba(167, 139, 250, 0.15); border: 1px solid rgba(167,139,250,0.3); color: var(--lilac); box-shadow: none; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;">&larr; geri</button>
+      <button class="nbtn" id="nbtn">ileri &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="sg" class="screen hidden">
+  <p class="gtitle">Son bir şey kaldı...</p>
+  <p class="ghint">Kaseti sar, sürprizi gör 🎵<br><span style="font-size:12px;opacity:.6">(saat yönünde döndür)</span></p>
+  <div class="rwrap" id="rwrap">
+    <svg id="gr" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="130" cy="130" r="124" fill="#221040" stroke="rgba(167,139,250,.28)" stroke-width="2"/>
+      <circle cx="130" cy="130" r="100" fill="none" stroke="rgba(167,139,250,.07)" stroke-width="20"/>
+      <circle id="tf" cx="130" cy="130" r="100" fill="none" stroke="rgba(167,139,250,.42)" stroke-width="20" stroke-dasharray="628" stroke-dashoffset="628" stroke-linecap="round" transform="rotate(-90 130 130)" style="transition:stroke-dashoffset .15s ease"/>
+      <g id="rt">
+        <circle cx="130" cy="130" r="70" fill="#2d1060" stroke="rgba(167,139,250,.18)" stroke-width="1.5"/>
+        <line x1="130" y1="60" x2="130" y2="200" stroke="rgba(167,139,250,.13)" stroke-width="2"/>
+        <line x1="65" y1="95" x2="195" y2="165" stroke="rgba(167,139,250,.13)" stroke-width="2"/>
+        <line x1="65" y1="165" x2="195" y2="95" stroke="rgba(167,139,250,.13)" stroke-width="2"/>
+        <circle cx="130" cy="130" r="46" fill="#1a0940" stroke="rgba(167,139,250,.18)" stroke-width="1"/>
+        <circle cx="130" cy="130" r="22" fill="#0e0618" stroke="rgba(167,139,250,.28)" stroke-width="1.5"/>
+        <circle cx="130" cy="130" r="8" fill="#7c3aed"/>
+      </g>
+      <g id="sh" opacity=".48">
+        <path d="M 200 130 A 70 70 0 0 1 160 195" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="154,206 162,188 173,199" fill="#a78bfa"/>
+      </g>
+    </svg>
+  </div>
+  <div class="rpwrap"><div class="rpbar" id="rpbar"></div></div>
+  <p id="rpct" style="font-family:var(--ft);font-size:11px;color:var(--sub);margin-top:4px">0 / 3 tur</p>
+</div>
+
+<!-- FINAL -->
+<div id="sf" class="screen hidden">
+  <div class="flwrap" style="position:relative;">
+    <!-- Süsleyici çevreleyen sallanan çiçekler -->
+    <span class="sway" style="position:absolute;top:-45px;left:-45px;font-size:36px;animation-delay:0s;pointer-events:none;">🌸</span>
+    <span class="sway" style="position:absolute;top:-35px;right:-35px;font-size:32px;animation-delay:0.5s;pointer-events:none;">🌷</span>
+    <span class="sway" style="position:absolute;bottom:-30px;left:-35px;font-size:34px;animation-delay:0.2s;pointer-events:none;">🌼</span>
+    <span class="sway" style="position:absolute;bottom:-25px;right:-40px;font-size:38px;animation-delay:0.7s;pointer-events:none;">🌺</span>
+    <span class="sway" style="position:absolute;top:50%;left:-65px;font-size:30px;animation-delay:0.4s;pointer-events:none;">🌹</span>
+    <span class="sway" style="position:absolute;top:40%;right:-65px;font-size:32px;animation-delay:0.9s;pointer-events:none;">🌻</span>
+
+    <div class="flabel">
+      <div class="flmain" style="margin-top: 4px;">Orta Doğu ve Balkanların<br>En Güzel Divası</div>
+      
+      <!-- Doğum Günü Pastası SVG -->
+      <div style="margin:12px 0 4px;text-align:center;">
+        <svg viewBox="0 0 100 100" style="width:72px;height:72px;display:inline-block;">
+          <ellipse cx="50" cy="80" rx="36" ry="8" fill="#a78bfa" opacity="0.4"/>
+          <rect x="25" y="52" width="50" height="22" rx="4" fill="#7c3aed" stroke="#f0a8ff" stroke-width="1.5"/>
+          <rect x="32" y="34" width="36" height="18" rx="3" fill="#a78bfa" stroke="#f0a8ff" stroke-width="1.5"/>
+          <path d="M 32 40 Q 36 44 40 40 T 48 40 T 56 40 T 64 40 T 68 40" fill="none" stroke="#f0a8ff" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="47" y="16" width="6" height="18" rx="1.5" fill="#ffd6a0"/>
+          <path class="flame" d="M 50 2 C 47 7 50 12 50 12 C 50 12 53 7 50 2 Z" fill="#ffd6a0"/>
+        </svg>
+      </div>
+
+      <div class="flflo">🌸 🌷 🌼 🌺 🌻</div>
+      <div class="flsub">Sude &mdash; nice yaşlara 🤍</div>
+    </div>
+  </div>
+  <p class="fmsg">iyi ki varsın.<br>iyi ki yıllar önce yollarımız kesişmiş.<br>nice yaşlara 🤍</p>
+  <button class="fbtn" id="rbtn"><span style="font-size: 14px; display: inline-block; vertical-align: middle;">🔁</span> tekrar oynat</button>
+</div>
+
+<button class="mchip" id="mc">🎵 müzik: açık</button>
+
+<script>
+(function(){
+var audio=document.getElementById('audio'),mc=document.getElementById('mc');
+var si=document.getElementById('si'),ss=document.getElementById('ss'),sg=document.getElementById('sg'),sf=document.getElementById('sf');
+var pbtn=document.getElementById('pbtn'),cbox=document.getElementById('cbox');
+var strack=document.getElementById('strack'),nbtn=document.getElementById('nbtn'),sdots=document.getElementById('sdots'),prevBtn=document.getElementById('prev-btn');
+var rwrap=document.getElementById('rwrap'),rt=document.getElementById('rt'),tf=document.getElementById('tf');
+var rpbar=document.getElementById('rpbar'),rpct=document.getElementById('rpct'),sh=document.getElementById('sh'),rbtn=document.getElementById('rbtn');
+var musOn=false;
+function setM(on){musOn=on;if(on){try{var p=audio.play();if(p&&p.catch)p.catch(function(){});}catch(e){}mc.textContent='🎵 müzik: açık';}else{try{audio.pause();}catch(e){}mc.textContent='🎵 müzik: kapalı';}}
+mc.addEventListener('click',function(){setM(!musOn);});
+function show(el){[si,ss,sg,sf].forEach(function(s){s.classList.add('hidden');});el.classList.remove('hidden');}
+var ra=0;
+function spinM(){var ml=document.getElementById('ml'),mr=document.getElementById('mr');if(!ml)return;ra+=1.6;ml.setAttribute('transform','rotate('+ra+',26,25)');mr.setAttribute('transform','rotate('+(-ra)+',54,25)');requestAnimationFrame(spinM);}
+pbtn.addEventListener('click',function(){cbox.classList.add('open');setM(true);spinM();setTimeout(function(){show(ss);buildDots();},1000);});
+var FRAMES=5,cur=0;
+function buildDots(){sdots.innerHTML='';for(var i=0;i<FRAMES;i++){var d=document.createElement('div');d.className='dot'+(i===0?' active':'');sdots.appendChild(d);}}
+function updStrip(){var fw=strack.querySelector('.sframe').offsetWidth+36;strack.style.transform='translateX('+(-cur*fw)+'px)';sdots.querySelectorAll('.dot').forEach(function(d,i){d.classList.toggle('active',i===cur);});nbtn.innerHTML=cur>=FRAMES-1?'hadi bakalım &#10022;':'ileri &rarr;';if(prevBtn){if(cur===0){prevBtn.style.opacity='0';prevBtn.style.pointerEvents='none';}else{prevBtn.style.opacity='1';prevBtn.style.pointerEvents='auto';}}}
+nbtn.addEventListener('click',function(){if(cur<FRAMES-1){cur++;updStrip();}else show(sg);});if(prevBtn){prevBtn.addEventListener('click',function(){if(cur>0){cur--;updStrip();}});}
+var tsx=0;
+ss.addEventListener('touchstart',function(e){tsx=e.touches[0].clientX;},{passive:true});
+ss.addEventListener('touchend',function(e){var dx=tsx-e.changedTouches[0].clientX;if(Math.abs(dx)>48){if(dx>0&&cur<FRAMES-1){cur++;updStrip();}else if(dx<0&&cur>0){cur--;updStrip();}}});
+var TOTAL=360*3,rotd=0,lastA=null,drag=false,done=false;
+var ICONS=['🌸','☕','🎵','💜','✨','🌷','🌿','🎀'];
+function ang(cx,cy,ex,ey){return Math.atan2(ey-cy,ex-cx)*(180/Math.PI);}
+function ctr(){var r=rwrap.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+function dS(cx,cy){if(done)return;var c=ctr();lastA=ang(c.x,c.y,cx,cy);drag=true;sh.style.opacity='0';}
+function dM(cx,cy){if(!drag||done)return;var c=ctr();var a=ang(c.x,c.y,cx,cy);var d=a-lastA;if(d>180)d-=360;if(d<-180)d+=360;if(d>0){rotd+=d;rt.setAttribute('transform','rotate('+(rotd%360)+',130,130)');var prog=Math.min(rotd/TOTAL,1);tf.setAttribute('stroke-dashoffset',628*(1-prog));rpbar.style.width=(prog*100)+'%';rpct.textContent=Math.floor(rotd/360)+' / 3 tur';if(Math.floor(rotd/28)>Math.floor((rotd-d)/28))spawnI();if(rotd>=TOTAL&&!done){done=true;tf.setAttribute('stroke','#f0a8ff');rpct.textContent='sarıldı! 🎉';setTimeout(toFin,1100);}}lastA=a;}
+function dE(){drag=false;lastA=null;}
+rwrap.addEventListener('mousedown',function(e){dS(e.clientX,e.clientY);});
+window.addEventListener('mousemove',function(e){dM(e.clientX,e.clientY);});
+window.addEventListener('mouseup',dE);
+rwrap.addEventListener('touchstart',function(e){e.preventDefault();var t=e.touches[0];dS(t.clientX,t.clientY);},{passive:false});
+window.addEventListener('touchmove',function(e){if(drag){e.preventDefault();var t=e.touches[0];dM(t.clientX,t.clientY);}},{passive:false});
+window.addEventListener('touchend',dE);
+function spawnI(){var ic=document.createElement('div');ic.className='fi';ic.textContent=ICONS[Math.floor(Math.random()*ICONS.length)];var r=rwrap.getBoundingClientRect();ic.style.left=(Math.random()*(r.width-30))+'px';ic.style.top=(r.height*0.25+Math.random()*r.height*0.45)+'px';rwrap.appendChild(ic);setTimeout(function(){ic.remove();},1400);}
+function toFin(){show(sf);burst(200);setTimeout(function(){burst(110);},900);}
+rbtn.addEventListener('click',function(){rotd=0;done=false;cur=0;tf.setAttribute('stroke-dashoffset',628);tf.setAttribute('stroke','rgba(167,139,250,.42)');rt.removeAttribute('transform');rpbar.style.width='0%';rpct.textContent='0 / 3 tur';sh.style.opacity='.48';cbox.classList.remove('open');show(si);});
+var pc=document.getElementById('petal-canvas'),px=pc.getContext('2d');
+var PCOLS=['#c4b5fd','#a78bfa','#f0a8ff','#e0d4ff','#ddd0f8'];
+var pts=[];
+function resP(){pc.width=innerWidth;pc.height=innerHeight;}resP();addEventListener('resize',resP);addEventListener('resize',updStrip);
+function mkP(init){return{x:Math.random()*pc.width,y:init?Math.random()*pc.height:-20,sz:Math.random()*13+5,vy:Math.random()*.7+.25,vx:(Math.random()-.5)*.5,rot:Math.random()*Math.PI*2,vr:(Math.random()-.5)*.025,op:Math.random()*.38+.07,col:PCOLS[Math.floor(Math.random()*PCOLS.length)],wb:Math.random()*Math.PI*2};}
+for(var i=0;i<100;i++)pts.push(mkP(true));
+function ploop(){px.clearRect(0,0,pc.width,pc.height);pts.forEach(function(p){p.wb+=.018;p.x+=p.vx+Math.sin(p.wb)*.38;p.y+=p.vy;p.rot+=p.vr;if(p.y>pc.height+16){var n=mkP(false);Object.assign(p,n);}px.save();px.globalAlpha=p.op;px.translate(p.x,p.y);px.rotate(p.rot);px.fillStyle=p.col;for(var j=0;j<5;j++){px.rotate(Math.PI*2/5);px.beginPath();px.ellipse(p.sz*0.45,0,p.sz*0.45,p.sz*0.25,0,0,Math.PI*2);px.fill();}px.beginPath();px.arc(0,0,p.sz*0.22,0,Math.PI*2);px.fillStyle='#ffd6a0';px.fill();px.restore();});requestAnimationFrame(ploop);}
+ploop();
+var cc=document.getElementById('cc'),cx=cc.getContext('2d');
+var CCOLS=['#c4b5fd','#a78bfa','#f0a8ff','#ffd6a0','#fff','#7c3aed','#ff9ef5'];
+var cpts=[],cRAF=null;
+function resC(){cc.width=innerWidth;cc.height=innerHeight;}resC();addEventListener('resize',resC);
+function burst(n){for(var i=0;i<n;i++)cpts.push({x:Math.random()*cc.width,y:-20-Math.random()*cc.height*.28,vx:(Math.random()-.5)*4.2,vy:2+Math.random()*4,r:4+Math.random()*8,rot:Math.random()*6,vr:(Math.random()-.5)*.3,c:CCOLS[Math.floor(Math.random()*CCOLS.length)]});if(!cRAF)cloop();}
+function cloop(){cx.clearRect(0,0,cc.width,cc.height);cpts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.rot+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.globalAlpha=.85;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.55);cx.restore();});cpts=cpts.filter(function(p){return p.y<cc.height+30;});if(cpts.length){cRAF=requestAnimationFrame(cloop);}else{cRAF=null;cx.clearRect(0,0,cc.width,cc.height);}}
+})();
+</script>
+</body>
+</html>
